@@ -52,6 +52,7 @@ class AddPage(private val act: MainActivity) {
     private lateinit var saveBtn: TextView
     private lateinit var toggleOut: TextView
     private lateinit var toggleIn: TextView
+    private lateinit var toggleNo: TextView
     private lateinit var pendingBar: TextView
 
     init {
@@ -142,14 +143,16 @@ class AddPage(private val act: MainActivity) {
         val card = act.cardBox(14)
         card.background = act.round(C_CARD, 14)
 
-        // 支出/收入 切换
+        // 支出/收入/不计收支 切换
         val toggle = act.row()
         toggle.background = act.round(C_FIELD, 10)
         toggle.setPadding(act.dp(3), act.dp(3), act.dp(3), act.dp(3))
         toggleOut = togglePill("支出")
         toggleIn = togglePill("收入")
+        toggleNo = togglePill("不计收支")
         toggle.addView(toggleOut.linearWeight(1f))
         toggle.addView(toggleIn.linearWeight(1f))
+        toggle.addView(toggleNo.linearWeight(1f))
         card.addView(toggle)
 
         // 金额
@@ -236,13 +239,18 @@ class AddPage(private val act: MainActivity) {
     }
 
     private fun renderToggle() {
-        val isOut = flowType == "支出"
-        toggleOut.setTextColor(if (isOut) Color.WHITE else C_SUB)
-        toggleOut.typeface = if (isOut) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-        toggleOut.background = act.round(if (isOut) C_RED else Color.TRANSPARENT, 8)
-        toggleIn.setTextColor(if (!isOut) Color.WHITE else C_SUB)
-        toggleIn.typeface = if (!isOut) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-        toggleIn.background = act.round(if (!isOut) C_GREEN else Color.TRANSPARENT, 8)
+        // 三个方向：支出（红）/ 收入（绿）/ 不计收支（蓝，用于挂应收应付，不污染收支统计）
+        val pills = arrayOf(
+            Triple(toggleOut, "支出", C_RED),
+            Triple(toggleIn, "收入", C_GREEN),
+            Triple(toggleNo, "不计收支", C_PRIMARY)
+        )
+        for (p in pills) {
+            val on = flowType == p.second
+            p.first.setTextColor(if (on) Color.WHITE else C_SUB)
+            p.first.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            p.first.background = act.round(if (on) p.third else Color.TRANSPARENT, 8)
+        }
     }
 
     private fun keypad(): View {
