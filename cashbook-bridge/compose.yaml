@@ -1,0 +1,17 @@
+services:
+  cashbook-bridge:
+    build: .
+    container_name: cashbook-bridge
+    restart: unless-stopped
+    ports:
+      - "8092:8092"
+    environment:
+      # Cashbook 主服务地址（容器内走局域网 IP 最稳）
+      CB_URL: "http://192.168.31.173:9090"
+      PORT: "8092"
+      # App 自更新：安装包 + latest.json 放这里
+      RELEASES_DIR: "/app/releases"
+      # 生成下载地址用的外部前缀（手机常用域名）
+      PUBLIC_BASE: "http://kx8808.asia:8092"
+    volumes:
+      - /volume1/docker/cashbook-bridge/releases:/app/releases
