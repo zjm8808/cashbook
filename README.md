@@ -1,4 +1,4 @@
-# 记账本（Cashbook 手机端）v1.0.8 / 桥接服务 v1.3.0
+# 记账本（Cashbook 手机端）v1.0.9 / 桥接服务 v1.3.0
 
 给群晖上的 **Cashbook 记账本** 做的原生安卓 App，配套一个部署在群晖上的轻量桥接服务。
 手机上能记账（断网也能记）、看流水、看统计、备份恢复，数据仍然只存在你自己的 Cashbook 数据库里。
@@ -38,7 +38,7 @@ sudo /usr/local/bin/docker logs --tail 50 cashbook-bridge
 
 ## 二、手机端安装与更新
 
-安装包：`dist/记账本-v1.0.8.apk`（release 签名，5.2 MB，versionCode 9）
+安装包：`dist/记账本-v1.0.9.apk`（release 签名，5.2 MB，versionCode 10）
 
 - 包名 `com.doubao.cashbook`，minSdk 24（Android 7+），targetSdk 34
 - 首次打开填：桥接地址（默认已填 `http://kx8808.asia:8092`）、Cashbook 前台账号密码（不是后台 admin）
