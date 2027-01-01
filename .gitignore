@@ -19,6 +19,9 @@ dist/
 
 # --- 本机运维脚本（内含内网地址、SSH 密钥路径、sudo 口令）与测试数据 ---
 *.ps1
+# 只放行已经脱敏、参数化的部署脚本
+!cashbook-bridge/scripts/publish.ps1
+!cashbook-bridge/scripts/deploy_bridge.ps1
 jwt.txt
 q*.sql
 

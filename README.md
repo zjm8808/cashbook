@@ -155,8 +155,8 @@ cashbook-app/        安卓工程源码（Kotlin + 原生 View，无第三方 UI
 cashbook-bridge/     桥接服务（app.py 单文件，Python 3 标准库）
   compose.yaml / Dockerfile
   test_bridge.py     20 项接口自测脚本
-  publish.ps1        发布新版 APK（打 tag、上传、写 latest.json）
-  deploy_bridge.ps1  上传 app.py 到 NAS 并重建容器
+  scripts/publish.ps1        发布新版 APK（上传、写 latest.json），口令/主机/密钥运行时传入
+  scripts/deploy_bridge.ps1  上传 app.py 到 NAS 并重建容器，同样不含凭证
 dist/                安装包与真机截图
 ```
 
@@ -169,3 +169,34 @@ cd cashbook-app
 ```
 
 改版本号：`app/build.gradle.kts` 里的 `versionCode` / `versionName`（App 界面底部也会显示当前版本，发布前确认三处一致：`build.gradle.kts`、`latest.json`、APK 文件名）。
+
+## 八、GitHub 仓库与部署脚本
+
+私有仓库：<https://github.com/zjm8808/cashbook>（分支 `main`）。
+
+进仓库的只有源码：`cashbook-app/`（Kotlin 全部源文件、资源、图标、测试）、`cashbook-bridge/`（`app.py`、`Dockerfile`、`compose.yaml`、`test_bridge.py`、`scripts/`）、`README.md`、`.gitignore`。
+
+刻意不进仓库：`cashbook-app/release/`（jks 与 keystore.properties 签名口令）、`dist/`、`*.apk`、`local.properties`、`jwt.txt`、含 sudo 口令与内网地址的原始运维脚本。
+
+`cashbook-bridge/scripts/` 下是脱敏后的部署脚本，凭证运行时传入：
+
+```powershell
+# 发布新版 APK（先 assembleRelease，并改好 build.gradle.kts 的版本号）
+cd cashbook-bridge\scripts
+.\publish.ps1 -SudoPass '你的sudo口令' -Version 1.0.8 -VersionCode 9 -Notes "本次改动"
+
+# 桥接服务改了 app.py 之后
+.\deploy_bridge.ps1 -SudoPass '你的sudo口令'
+```
+
+可选参数都有默认值，换机器时覆盖即可：`-NasHost`（默认 192.168.31.173）、`-SshPort`（1022）、`-SshUser`（zjm）、`-SshKey`（默认 `%USERPROFILE%\.ssh\nas_kx8808`）、`-ReleasesDir`、`-RemoteDir`。
+
+同步代码到 GitHub：
+
+```powershell
+git add -A
+git commit -m "说明这次改了什么"
+git push
+```
+
+注意：GitHub 账号必须在 2027-02-01 之前启用双因素认证，否则 `git push` 会被拒绝。
